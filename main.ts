@@ -49,5 +49,10 @@ mkdirSync(outputDir, { recursive: true });
 writeFileSync(destPath, image);
 
 const written = readFileSync(destPath);
+// Round-trip check: the file the grader reads must be the committed
+// picture byte for byte, not a truncated or re-encoded copy.
+if (!written.equals(image)) {
+  fail("written entry.png differs from the committed picture");
+}
 const digest = createHash("sha256").update(written).digest("hex");
 console.log(`wrote ${destPath} (${written.length} bytes, 1024x1024, sha256 ${digest})`);
